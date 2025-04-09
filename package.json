@@ -1,0 +1,27 @@
+{
+  "name": "express-modular-loader",
+  "version": "1.0.0",
+  "description": "Модульный загрузчик для структурирования Express-приложений",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "express",
+    "modules",
+    "router",
+    "architecture",
+    "structure",
+    "organization",
+    "mvc",
+    "modular"
+  ],
+  "author": "Viktor Landau",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "peerDependencies": {
+    "express": ">=4.0.0"
+  }
+}
