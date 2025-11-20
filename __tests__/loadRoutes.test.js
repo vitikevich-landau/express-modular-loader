@@ -9,7 +9,7 @@ const {
   beforeEach,
   afterEach,
 } = require("vitest");
-const loadRoutes = require("../src").loadRoutes;
+const loadRoutes = require("..").loadRoutes;
 
 async function createRouterFile(filePath, routePath = "/", method = "get", label = "ok") {
   const content = `
