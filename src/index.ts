@@ -16,6 +16,7 @@ export type {
   LoggerHook,
   ModuleInfo,
   MiddlewareName,
+  RouteMeta,
 } from "./types";
 
 export { constants, loadModules, loadModules as loadRoutes };

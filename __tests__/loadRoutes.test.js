@@ -129,4 +129,37 @@ describe("loadRoutes", () => {
     expect(dupRoutes.length).toBe(2);
     expect(result.summary.addedRoutes).toBe(2);
   });
+
+  it("invokes lifecycle hooks around mounting and keeps working when a route fails", async () => {
+    await createModule(tempDir, "alpha", [{ fileName: "index.js", routePath: "/" }]);
+
+    const brokenRoutesPath = path.join(tempDir, "broken", "routes");
+    await fs.mkdir(brokenRoutesPath, { recursive: true });
+    await fs.writeFile(path.join(brokenRoutesPath, "index.js"), "throw new Error('boom')");
+
+    const events = [];
+    const errors = [];
+    const app = express();
+
+    const result = await loadRoutes(app, tempDir, {
+      silent: true,
+      loadOrder: "alphabetical",
+      beforeMount: (meta) => events.push(`before:${meta.routerPath}`),
+      afterMount: (meta, router) =>
+        events.push(`after:${meta.routerPath}:${router && router.stack ? "router" : "none"}`),
+      onError: (error, meta) => errors.push(`error:${meta.routerPath}:${error.message}`),
+    });
+
+    expect(events).toHaveLength(4);
+    expect(events[0]).toMatch(/before:.*alpha\/routes\/index\.js/);
+    expect(events[1]).toMatch(/after:.*alpha\/routes\/index\.js:router/);
+    expect(events[2]).toMatch(/before:.*broken\/routes\/index\.js/);
+    expect(events[3]).toMatch(/after:.*broken\/routes\/index\.js:none/);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/error:.*broken\/routes\/index\.js:boom/);
+
+    expect(result.registeredRoutes).toHaveLength(1);
+    expect(result.summary.addedRoutes).toBe(1);
+  });
 });
