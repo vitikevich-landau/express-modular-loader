@@ -8,7 +8,7 @@ import * as constants from "./constants";
 import { normalizeUrlPath, isPathAccessible, getFilesWithExtension, isDirectory } from "./utils/file-utils";
 import { getModulesList } from "./utils/module-utils";
 import { countRoutes, getRouterInfo } from "./utils/router-utils";
-import type { LoadModulesResult, LoadedRoute, Options } from "./types";
+import type { LoadModulesResult, LoadedRoute, Options, RouteMeta } from "./types";
 
 const requireModule = createRequire(import.meta.url);
 
@@ -19,7 +19,7 @@ async function processModuleWithFilter(
   options: Required<Options>,
   registeredRoutes: LoadedRoute[]
 ): Promise<void> {
-  const { routesDirName, fileExtension, silent, logger } = options;
+  const { routesDirName, fileExtension, silent, logger, beforeMount, afterMount, onError } = options;
 
   try {
     const moduleRoutesPath = path.join(currentPath, routesDirName);
@@ -29,14 +29,23 @@ async function processModuleWithFilter(
 
       for (const file of routeFiles) {
         const routerPath = path.join(moduleRoutesPath, file);
+        const routeMeta: RouteMeta = {
+          modulePath: currentPath,
+          routerPath,
+          routePrefix,
+        };
+
+        let router: unknown;
 
         try {
+          await Promise.resolve(beforeMount(routeMeta));
+
           const beforeRouteCount = countRoutes(app);
 
           const routerModule = requireModule(routerPath);
-          const router = routerModule.default || routerModule;
+          router = routerModule.default || routerModule;
 
-          if (router && typeof router === "function" && router.stack) {
+          if (router && typeof router === "function" && (router as any).stack) {
             const routePath = normalizeUrlPath(routePrefix);
 
             app.use(routePath, router);
@@ -67,6 +76,18 @@ async function processModuleWithFilter(
           if (!silent) {
             logger(`ОШИБКА: ${errorMessage}`);
           }
+          await Promise.resolve(onError(error as Error, routeMeta));
+        } finally {
+          try {
+            await Promise.resolve(afterMount(routeMeta, router));
+          } catch (hookError) {
+            if (!silent) {
+              logger(
+                `ОШИБКА: Ошибка в afterMount для роутера по пути ${routerPath}: ${(hookError as Error).message}`
+              );
+            }
+            await Promise.resolve(onError(hookError as Error, routeMeta));
+          }
         }
       }
     }
@@ -93,6 +114,9 @@ export default async function loadModules(app: any, modulesPath: string, options
     loadOrder: options.loadOrder ?? constants.LOAD_ORDER_FILESYSTEM,
     priorityModules: options.priorityModules ?? constants.DEFAULT_PRIORITY_MODULES,
     identifyMiddleware: options.identifyMiddleware ?? constants.DEFAULT_IDENTIFY_MIDDLEWARE,
+    beforeMount: options.beforeMount ?? constants.DEFAULT_BEFORE_MOUNT,
+    afterMount: options.afterMount ?? constants.DEFAULT_AFTER_MOUNT,
+    onError: options.onError ?? constants.DEFAULT_ON_ERROR,
   };
 
   const initialRouteCount = countRoutes(app);

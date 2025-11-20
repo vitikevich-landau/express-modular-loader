@@ -9,6 +9,12 @@ export type LoadOrderType =
 
 export type LoadOrderHook = (a: ModuleInfo, b: ModuleInfo) => number;
 
+export interface RouteMeta {
+  modulePath: string;
+  routerPath: string;
+  routePrefix: string;
+}
+
 export interface Options {
   routesDirName?: string;
   fileExtension?: string;
@@ -19,6 +25,9 @@ export interface Options {
   loadOrder?: LoadOrderType | LoadOrderHook;
   priorityModules?: string[];
   identifyMiddleware?: boolean;
+  beforeMount?: (routeMeta: RouteMeta) => void | Promise<void>;
+  afterMount?: (routeMeta: RouteMeta, router?: unknown) => void | Promise<void>;
+  onError?: (error: Error, routeMeta: RouteMeta) => void | Promise<void>;
 }
 
 export interface ModuleInfo {

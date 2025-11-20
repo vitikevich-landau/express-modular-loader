@@ -27,3 +27,8 @@ export const ANONYMOUS_MIDDLEWARE = "<anonymous>"; // Название для а
 
 // Express
 export const EXPRESS_ROUTER_NAME = "router"; // Имя слоя "router" в Express (используется при обходе стека)
+
+// Хуки жизненного цикла
+export const DEFAULT_BEFORE_MOUNT = (): void => {};
+export const DEFAULT_AFTER_MOUNT = (): void => {};
+export const DEFAULT_ON_ERROR = (): void => {};
