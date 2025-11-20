@@ -13,3 +13,5 @@ module.exports = loadModules;
 
 // Экспортируем константы для использования в пользовательском коде
 module.exports.constants = constants;
+module.exports.loadRoutes = loadModules;
+module.exports.loadModules = loadModules;
