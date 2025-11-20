@@ -2,9 +2,12 @@
   "name": "express-modular-loader",
   "version": "1.0.0",
   "description": "Модульный загрузчик для структурирования Express-приложений",
-  "main": "src/index.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "scripts": {
-    "test": "vitest run",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --out-dir dist",
+    "test": "npm run build && vitest run",
     "lint": "eslint ."
   },
   "keywords": [
@@ -25,6 +28,14 @@
   "peerDependencies": {
     "express": ">=4.0.0"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^22.5.1",
@@ -35,6 +46,8 @@
     "eslint-plugin-prettier": "^5.2.1",
     "express": "^4.19.2",
     "prettier": "^3.3.3",
+    "tsup": "^8.2.4",
+    "typescript": "^5.5.4",
     "vitest": "^2.0.5"
   }
 }

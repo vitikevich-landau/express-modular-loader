@@ -2,16 +2,16 @@
  * Утилиты для работы с файловой системой
  */
 
-const path = require("path");
-const fs = require("fs").promises;
+import fs from "fs/promises";
+import path from "path";
 
 /**
  * Проверяет доступность указанного пути
  *
- * @param {string} dirPath - Путь для проверки
- * @returns {Promise<boolean>} - true если путь доступен, иначе - false
+ * @param dirPath - Путь для проверки
+ * @returns true если путь доступен, иначе - false
  */
-async function isPathAccessible(dirPath) {
+export async function isPathAccessible(dirPath: string): Promise<boolean> {
   try {
     await fs.access(dirPath);
     return true;
@@ -23,11 +23,14 @@ async function isPathAccessible(dirPath) {
 /**
  * Получает список файлов в директории с указанным расширением
  *
- * @param {string} dirPath - Путь к директории
- * @param {string} extension - Расширение файлов для фильтрации
- * @returns {Promise<string[]>} - Список имен файлов
+ * @param dirPath - Путь к директории
+ * @param extension - Расширение файлов для фильтрации
+ * @returns Список имен файлов
  */
-async function getFilesWithExtension(dirPath, extension) {
+export async function getFilesWithExtension(
+  dirPath: string,
+  extension: string
+): Promise<string[]> {
   try {
     const files = await fs.readdir(dirPath);
     return files.filter((file) => file.endsWith(extension));
@@ -39,10 +42,10 @@ async function getFilesWithExtension(dirPath, extension) {
 /**
  * Проверяет, является ли путь директорией
  *
- * @param {string} itemPath - Проверяемый путь
- * @returns {Promise<boolean>} - true если директория, иначе false
+ * @param itemPath - Проверяемый путь
+ * @returns true если директория, иначе false
  */
-async function isDirectory(itemPath) {
+export async function isDirectory(itemPath: string): Promise<boolean> {
   try {
     const stats = await fs.stat(itemPath);
     return stats.isDirectory();
@@ -54,10 +57,10 @@ async function isDirectory(itemPath) {
 /**
  * Нормализует URL путь
  *
- * @param {string} urlPath - Исходный URL путь
- * @returns {string} - Нормализованный URL путь
+ * @param urlPath - Исходный URL путь
+ * @returns Нормализованный URL путь
  */
-function normalizeUrlPath(urlPath) {
+export function normalizeUrlPath(urlPath: string): string {
   // Добавляем ведущий слеш
   let normalized = "/" + (urlPath || "");
   // Заменяем множественные слеши на один
@@ -69,9 +72,14 @@ function normalizeUrlPath(urlPath) {
   return normalized;
 }
 
-module.exports = {
-  isPathAccessible,
-  getFilesWithExtension,
-  isDirectory,
-  normalizeUrlPath,
-};
+/**
+ * Формирует путь с POSIX-разделителями для URL.
+ *
+ * @param segments - Сегменты пути
+ */
+export function joinPosix(...segments: string[]): string {
+  return segments.reduce(
+    (acc, segment) => (acc === "" ? segment : path.posix.join(acc, segment)),
+    ""
+  );
+}
